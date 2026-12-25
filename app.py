@@ -15,6 +15,7 @@ st.set_page_config(
 st.markdown("""
 <style>
 
+/* PAGE BACKGROUND */
 .stApp {
     background: linear-gradient(
         135deg,
@@ -45,21 +46,23 @@ st.markdown("""
 }
 
 /* AI RESULT WHITE BOX */
-div[data-testid="stVerticalBlockBorderWrapper"] {
+.st-key-result_panel {
     background-color: #ffffff !important;
     border: 1px solid #c7d2fe !important;
     border-radius: 16px !important;
-    padding: 20px !important;
+    padding: 24px !important;
+    min-height: 250px;
     color: #1e293b !important;
-    min-height: 220px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
 }
 
-div[data-testid="stVerticalBlockBorderWrapper"] p,
-div[data-testid="stVerticalBlockBorderWrapper"] li,
-div[data-testid="stVerticalBlockBorderWrapper"] h1,
-div[data-testid="stVerticalBlockBorderWrapper"] h2,
-div[data-testid="stVerticalBlockBorderWrapper"] h3,
-div[data-testid="stVerticalBlockBorderWrapper"] strong {
+/* RESULT TEXT */
+.st-key-result_panel p,
+.st-key-result_panel li,
+.st-key-result_panel h1,
+.st-key-result_panel h2,
+.st-key-result_panel h3,
+.st-key-result_panel strong {
     color: #1e293b !important;
 }
 
@@ -271,8 +274,8 @@ with right:
 
     st.subheader("✨ AI Identification")
 
-    # RESULT INSIDE WHITE BOX
-    with st.container(border=True):
+    # RESULT INSIDE SEPARATE WHITE BOX
+    with st.container(key="result_panel"):
 
         st.markdown(
             st.session_state.result
