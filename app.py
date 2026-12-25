@@ -34,13 +34,19 @@ st.markdown("""
     background: white;
     border: 1px solid #c7d2fe;
     border-radius: 16px;
-    padding: 18px;
+    padding: 20px;
     color: #1e293b;
+    min-height: 180px;
 }
 
 .stButton button {
     border-radius: 10px;
     font-weight: bold;
+    width: 100%;
+}
+
+h2, h3, p, label {
+    color: #1e293b;
 }
 
 </style>
@@ -63,6 +69,12 @@ if "result" not in st.session_state:
         "Your equipment identification details will appear here."
     )
 
+if "uploader_key" not in st.session_state:
+    st.session_state.uploader_key = 0
+
+if "last_uploaded_name" not in st.session_state:
+    st.session_state.last_uploaded_name = None
+
 
 # ---------------- API KEY ----------------
 api_key = st.secrets.get("GEMINI_API_KEY", None)
@@ -82,8 +94,19 @@ with left:
     uploaded_file = st.file_uploader(
         "Upload Laboratory Equipment Image",
         type=["png", "jpg", "jpeg", "webp"],
-        key="equipment_image"
+        key=f"equipment_image_{st.session_state.uploader_key}"
     )
+
+    # RESET RESULT WHEN A NEW IMAGE IS UPLOADED
+    current_name = (
+        uploaded_file.name if uploaded_file is not None else None
+    )
+
+    if current_name != st.session_state.last_uploaded_name:
+        st.session_state.last_uploaded_name = current_name
+        st.session_state.result = (
+            "Your equipment identification details will appear here."
+        )
 
     # IMAGE PREVIEW
     if uploaded_file is not None:
@@ -91,18 +114,18 @@ with left:
         st.image(
             uploaded_file,
             caption="Uploaded Laboratory Equipment",
-            use_container_width=True
+            width=300
         )
 
     identify_clicked = st.button(
         "🔍 Identify Equipment",
         type="primary",
-        use_container_width=True
+        width="stretch"
     )
 
     clear_clicked = st.button(
         "🗑️ Clear",
-        use_container_width=True
+        width="stretch"
     )
 
 
@@ -112,6 +135,11 @@ if clear_clicked:
     st.session_state.result = (
         "Your equipment identification details will appear here."
     )
+
+    st.session_state.last_uploaded_name = None
+
+    # Change uploader key to remove the previously uploaded image
+    st.session_state.uploader_key += 1
 
     st.rerun()
 
@@ -143,7 +171,7 @@ if identify_clicked:
             prompt = """
 You are an expert AI Laboratory Equipment Identification Assistant.
 
-First, check whether the uploaded image contains laboratory equipment.
+First, carefully check whether the uploaded image contains laboratory equipment.
 
 If it is NOT laboratory equipment, return:
 
